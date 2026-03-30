@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversor de Atividades para Padrão Moodle</title>
+  <style>
+    :root {
+      --bg: #f6f1ea;
+      --panel: #ffffff;
+      --ink: #2d2219;
+      --muted: #7a685b;
+      --border: #ead9c4;
+      --dark: #1a1510;
+      --accent: #e84c1a;
+      --accent-soft: #fff0e8;
+      --line: #e9ded0;
+      --success: #1a6030;
+      --blue: #1050a0;
+      --shadow: 0 10px 30px rgba(26, 21, 16, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #fbf8f4 0%, #f4ede6 100%);
+      color: var(--ink);
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: var(--dark);
+      color: white;
+      padding: 24px;
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero small {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #f5a882;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 34px;
+      line-height: 1.2;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: #cdbfb2;
+      max-width: 900px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fffdfb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-header strong {
+      font-size: 15px;
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font: inherit;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #e8a184;
+      box-shadow: 0 0 0 4px rgba(232, 76, 26, 0.08);
+    }
+
+    textarea {
+      min-height: 330px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform .08s ease, opacity .2s ease;
+    }
+
+    button:hover {
+      opacity: .95;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      background: var(--dark);
+      color: white;
+    }
+
+    .ghost {
+      background: #f5ede4;
+      color: var(--ink);
+    }
+
+    .subgrid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .output-wrap {
+      padding: 18px;
+      background: #f8f3ee;
+      min-height: 240px;
+    }
+
+    .output-frame {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 200px;
+      overflow: auto;
+    }
+
+    .code {
+      width: 100%;
+      min-height: 260px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre;
+      background: #15110d;
+      color: #f3e7d8;
+      border: 0;
+      border-radius: 0;
+      padding: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #f0a070;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1100px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <section class="hero">
+      <small>Ferramenta de conversão</small>
+      <h1>Conversor para o padrão <span>Moodle acadêmico</span></h1>
+      <p>Cole texto simples ou HTML bruto, escolha a disciplina e o tipo do cabeçalho, e a ferramenta gera um HTML já
+        organizado no padrão visual que você está usando.</p>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-header">
+          <strong>Entrada e opções</strong>
+          <span class="badge">HTML + Texto</span>
+        </div>
+        <div class="panel-body">
+          <div class="row">
+            <div class="field">
+              <label for="disciplina">Disciplina</label>
+              <input id="disciplina" type="text" placeholder="Ex.: Engenharia de Software" value="" />
+            </div>
+            <div class="field">
+              <label for="curso">Curso</label>
+              <input id="curso" type="text" placeholder="Ex.: Sistemas de Informação" value="Sistemas de Informação" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="tipoTitulo">Tipo do cabeçalho</label>
+              <select id="tipoTitulo">
+                <option value="tp1">Trabalho Prático 1</option>
+                <option value="tp2">Trabalho Prático 2</option>
+                <option value="atividade">Atividade</option>
+                <option value="personalizado">Personalizado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="instituicao">Instituição</label>
+              <input id="instituicao" type="text" value="Centro Universitário Católica de Quixadá — UniCatólica" />
+            </div>
+          </div>
+
+          <div class="field" id="tituloPersonalizadoWrap" style="display:none;">
+            <label for="tituloPersonalizado">Título personalizado</label>
+            <input id="tituloPersonalizado" type="text" placeholder="Ex.: Atividade Avaliativa" />
+          </div>
+
+          <div class="field">
+            <label for="subtitulo">Subtítulo ou linha auxiliar</label>
+            <input id="subtitulo" type="text" placeholder="Ex.: Conteúdo abordado, tema ou observação curta" />
+          </div>
+
+          <div class="field">
+            <label for="entrada">Cole aqui o texto ou HTML</label>
+            <textarea id="entrada"
+              placeholder="Cole o enunciado bruto aqui. Pode ser texto simples ou HTML exportado do Moodle/Word."></textarea>
+            <div class="hint">Dica: se você colar HTML com tabelas e listas, a ferramenta tenta preservar a estrutura.
+              Se colar texto puro, ela tenta transformar blocos, títulos, listas e tabelas simples automaticamente.
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="gerarBtn">Gerar no novo padrão</button>
+            <button class="secondary" id="copiarBtn">Copiar HTML final</button>
+            <button class="ghost" id="exemploBtn">Carregar exemplo</button>
+            <button class="ghost" id="limparBtn">Limpar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="subgrid">
+        <section class="panel">
+          <div class="panel-header">
+            <strong>Pré-visualização</strong>
+            <span class="badge">Resultado</span>
+          </div>
+          <div class="output-wrap">
+            <div class="output-frame" id="preview"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <strong>HTML gerado</strong>
+            <span class="badge">Pronto para colar</span>
+          </div>
+          <textarea class="code" id="saida" spellcheck="false"></textarea>
+          <div class="panel-body">
+            <div class="footer-note">Observação: a conversão é heurística. Em enunciados muito complexos, talvez você
+              ainda queira fazer pequenos ajustes finos depois de gerar.</div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const disciplinaEl = document.getElementById('disciplina');
+    const cursoEl = document.getElementById('curso');
+    const tipoTituloEl = document.getElementById('tipoTitulo');
+    const tituloPersonalizadoWrap = document.getElementById('tituloPersonalizadoWrap');
+    const tituloPersonalizadoEl = document.getElementById('tituloPersonalizado');
+    const instituicaoEl = document.getElementById('instituicao');
+    const subtituloEl = document.getElementById('subtitulo');
+    const entradaEl = document.getElementById('entrada');
+    const previewEl = document.getElementById('preview');
+    const saidaEl = document.getElementById('saida');
+
+    tipoTituloEl.addEventListener('change', () => {
+      tituloPersonalizadoWrap.style.display = tipoTituloEl.value === 'personalizado' ? 'block' : 'none';
+    });
+
+    function escapeHtml(str = '') {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function stripTagsKeepBreaks(html = '') {
+      const div = document.createElement('div');
+      div.innerHTML = html
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>/gi, '\n')
+        .replace(/<\/li>/gi, '\n')
+        .replace(/<\/h\d>/gi, '\n');
+      return div.textContent || div.innerText || '';
+    }
+
+    function isHtml(input) {
+      return /<[^>]+>/.test(input);
+    }
+
+    function getHeaderTitle() {
+      const t = tipoTituloEl.value;
+      if (t === 'tp1') return 'Trabalho <span style="color:#E84C1A;">Prático 1</span>';
+      if (t === 'tp2') return 'Trabalho <span style="color:#E84C1A;">Prático 2</span>';
+      if (t === 'atividade') return 'Atividade';
+      return escapeHtml(tituloPersonalizadoEl.value || 'Atividade');
+    }
+
+    function createHeader(subtitleText) {
+      return `
+<div style="background:#1A1510;padding:32px 28px 24px;border-radius:8px;margin-bottom:28px;">
+  <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#F5A882;font-family:monospace;margin-bottom:4px;">${escapeHtml(instituicaoEl.value || 'Instituição')}</div>
+  <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9A8880;font-family:monospace;margin-bottom:16px;">Curso de ${escapeHtml(cursoEl.value || 'Sistemas de Informação')} · ${escapeHtml(disciplinaEl.value || 'Disciplina')}</div>
+  <div style="font-size:32px;font-weight:700;color:#fff;font-family:Georgia,serif;line-height:1.2;margin-bottom:8px;">${getHeaderTitle()}</div>
+  <div style="font-size:11px;color:#9A8880;font-family:monospace;">${escapeHtml(subtitleText || subtituloEl.value || '')}</div>
+</div>`;
+    }
+
+    function normalizeHtmlTables(root) {
+      root.querySelectorAll('table').forEach(table => {
+        table.setAttribute('style', 'width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;');
+        table.querySelectorAll('th').forEach(th => {
+          th.setAttribute('style', 'padding:10px 14px;text-align:left;font-family:monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:#F5EDE0;background:#1A1510;border:1px solid #EAD9C4;');
+        });
+        table.querySelectorAll('td').forEach(td => {
+          td.setAttribute('style', 'padding:12px 14px;border:1px solid #EAD9C4;color:#3D2F22;vertical-align:top;background:#fff;');
+        });
+      });
+    }
+
+    function normalizeHtmlLists(root) {
+      root.querySelectorAll('ul, ol').forEach(list => {
+        list.setAttribute('style', 'margin:8px 0 8px 20px;color:#3D2F22;line-height:1.75;');
+      });
+      root.querySelectorAll('li').forEach(li => {
+        li.setAttribute('style', 'margin-bottom:6px;');
+      });
+    }
+
+    function normalizeHtmlText(root) {
+      root.querySelectorAll('p').forEach(p => {
+        p.setAttribute('style', 'color:#3A2C20;line-height:1.75;margin:0 0 12px;');
+      });
+      root.querySelectorAll('h1,h2,h3,h4').forEach((h, index) => {
+        const tag = h.tagName.toLowerCase();
+        const sizes = { h1: 22, h2: 20, h3: 17, h4: 15 };
+        h.setAttribute('style', `font-family:Georgia,serif;font-size:${sizes[tag]}px;font-weight:700;color:#3D2F22;margin:0;`);
+      });
+    }
+
+    function htmlToSections(html) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const body = doc.body;
+      const blocks = [];
+      let current = [];
+
+      const isHeading = el => /^H[1-4]$/.test(el.tagName);
+
+      [...body.children].forEach(el => {
+        if (isHeading(el) && current.length) {
+          blocks.push([...current]);
+          current = [el];
+        } else {
+          current.push(el);
+        }
+      });
+      if (current.length) blocks.push(current);
+
+      if (!blocks.length && body.innerHTML.trim()) {
+        blocks.push([...body.children]);
+      }
+
+      return blocks.map((group, idx) => {
+        const wrap = document.createElement('div');
+        group.forEach(node => wrap.appendChild(node.cloneNode(true)));
+        normalizeHtmlTables(wrap);
+        normalizeHtmlLists(wrap);
+        normalizeHtmlText(wrap);
+
+        let title = `Seção ${idx + 1}`;
+        const firstHeading = wrap.querySelector('h1,h2,h3,h4');
+        if (firstHeading) {
+          title = firstHeading.textContent.trim();
+          firstHeading.remove();
+        }
+
+        return { title, content: wrap.innerHTML.trim() };
+      }).filter(s => s.content || s.title);
+    }
+
+    function textToSections(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return [];
+
+      const sections = [];
+      let current = { title: 'Descrição', lines: [] };
+
+      const headingRegex = /^(\d+(?:\.\d+)*)\s*[\.|\-:]?\s+.+|^[A-ZÁÀÂÃÉÈÊÍÌÎÓÒÔÕÚÙÛÇ0-9][A-ZÁÀÂÃÉÈÊÍÌÎÓÒÔÕÚÙÛÇ0-9\s\-:()]{5,}$/;
+
+      for (const line of lines) {
+        if (headingRegex.test(line) && current.lines.length) {
+          sections.push(current);
+          current = { title: line, lines: [] };
+        } else if (headingRegex.test(line) && !current.lines.length && current.title === 'Descrição') {
+          current.title = line;
+        } else {
+          current.lines.push(line);
+        }
+      }
+      if (current.title || current.lines.length) sections.push(current);
+
+      return sections.map(sec => ({
+        title: sec.title,
+        content: linesToHtml(sec.lines)
+      }));
+    }
+
+    function linesToHtml(lines) {
+      if (!lines.length) return '<p style="color:#3A2C20;line-height:1.75;margin-bottom:12px;">&nbsp;</p>';
+
+      let html = '';
+      let inList = false;
+
+      const closeList = () => {
+        if (inList) {
+          html += '</ul>';
+          inList = false;
+        }
+      };
+
+      lines.forEach(line => {
+        const bullet = /^[-•●▸]\s+/.test(line);
+        const numbered = /^\d+[\.)]\s+/.test(line);
+
+        if (bullet || numbered) {
+          if (!inList) {
+            html += '<ul style="margin:8px 0 8px 18px;color:#3D2F22;line-height:1.75;">';
+            inList = true;
+          }
+          html += `<li style="margin-bottom:6px;">${escapeHtml(line.replace(/^[-•●▸]\s+|^\d+[\.)]\s+/, ''))}</li>`;
+        } else {
+          closeList();
+          html += `<p style="color:#3A2C20;line-height:1.75;margin:0 0 12px;">${escapeHtml(line)}</p>`;
+        }
+      });
+
+      closeList();
+      return html;
+    }
+
+    function buildSection(title, innerHtml, number) {
+      return `
+<div style="margin-bottom:40px;">
+  <div style="display:flex;align-items:baseline;gap:12px;border-bottom:2px solid #EAD9C4;padding-bottom:8px;margin-bottom:16px;">
+    <span style="font-family:monospace;font-size:11px;color:#E84C1A;font-weight:700;letter-spacing:2px;">${String(number).padStart(2, '0')} /</span>
+    <span style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:#3D2F22;">${escapeHtml(title)}</span>
+  </div>
+  ${wrapBody(innerHtml)}
+</div>`;
+    }
+
+    function wrapBody(innerHtml) {
+      const hasTable = /<table/i.test(innerHtml);
+      if (hasTable) {
+        return `<div style="overflow-x:auto;">${innerHtml}</div>`;
+      }
+      return `<div style="background:#fff;border:1.5px solid #EAD9C4;border-radius:10px;padding:18px 20px;">${innerHtml}</div>`;
+    }
+
+    function deriveSubtitle(input) {
+      if (subtituloEl.value.trim()) return subtituloEl.value.trim();
+      const plain = isHtml(input) ? stripTagsKeepBreaks(input) : input;
+      const firstMeaningful = plain.split(/\r?\n/).map(s => s.trim()).find(s => s.length > 10) || '';
+      return firstMeaningful.slice(0, 140);
+    }
+
+    function generate() {
+      const raw = entradaEl.value.trim();
+      if (!raw) {
+        alert('Cole algum texto ou HTML antes de gerar.');
+        return;
+      }
+
+      const subtitle = deriveSubtitle(raw);
+      let sections = [];
+      if (isHtml(raw)) {
+        sections = htmlToSections(raw);
+      } else {
+        sections = textToSections(raw);
+      }
+
+      if (!sections.length) {
+        sections = [{ title: 'Conteúdo', content: `<p style="color:#3A2C20;line-height:1.75;margin:0;">${escapeHtml(raw)}</p>` }];
+      }
+
+      const finalHtml = [
+        createHeader(subtitle),
+        ...sections.map((s, i) => buildSection(s.title, s.content, i + 1))
+      ].join('\n\n');
+
+      previewEl.innerHTML = finalHtml;
+      saidaEl.value = finalHtml;
+    }
+
+    document.getElementById('gerarBtn').addEventListener('click', generate);
+
+    document.getElementById('copiarBtn').addEventListener('click', async () => {
+      if (!saidaEl.value.trim()) generate();
+      try {
+        await navigator.clipboard.writeText(saidaEl.value);
+        alert('HTML copiado com sucesso.');
+      } catch (err) {
+        saidaEl.select();
+        document.execCommand('copy');
+        alert('HTML copiado.');
+      }
+    });
+
+    document.getElementById('limparBtn').addEventListener('click', () => {
+      entradaEl.value = '';
+      subtituloEl.value = '';
+      previewEl.innerHTML = '';
+      saidaEl.value = '';
+    });
+
+    document.getElementById('exemploBtn').addEventListener('click', () => {
+      disciplinaEl.value = 'Segurança e Auditoria de Sistemas de Informação';
+      subtituloEl.value = 'Conteúdo abordado: Gestão, Riscos, Backup e Defesa Básica';
+      entradaEl.value = `Trabalho Prático - (T.P) • AP1\nConteúdo Abordado: Aulas 01 a 08 (Gestão, Riscos, Backup e Defesa Básica)\n\n1. CENÁRIO: CLÍNICA SAÚDE DIGITAL\nVocê foi contratado como consultor para adequar a infraestrutura da Clínica Saúde Digital.\n\nAtivos\n- 1 Servidor de Prontuários\n- 10 Estações\n- 1 Roteador Wi-Fi\n\nProblema Crítico\n- Backup manual em HD externo\n- Ausência de segmentação de rede\n\nDESAFIO 1: Matriz de Riscos\n- Ferramenta: Excel, Planilhas Google ou Trello\n- Elaborar matriz com ativo, ameaça, vulnerabilidade, consequência e nível de risco\n\nDESAFIO 2: Simulação de Phishing\n- Ferramenta: Canva, Word ou Editor de Imagem\n- Criar um e-mail falso e apontar 3 sinais de golpe\n\n3. FORMATO DE ENTREGA\n- PDF único\n- Capa e resolução dos desafios\n- Prints legíveis`;
+      generate();
+    });
+  </script>
+</body>
+
+</html>
